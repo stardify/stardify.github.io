@@ -20,7 +20,10 @@ footer{text-align:center;padding:30px;background:var(--deep)}
 <section id="fields"><h2>Expertise</h2><ul><li>Real Estate</li><li>Transportation</li><li>Resources &amp; Environment</li><li>Disaster</li><li>Semiconductor</li><li>Nuclear Power</li></ul></section>
 <section id="faq"><h2>FAQ</h2><details><summary>How do we start a project?</summary><p>Send an inquiry with your field and goals. We will reply by email to arrange a meeting.</p></details><details><summary>Do you work with overseas clients?</summary><p>Yes. You can contact us in English from any country.</p></details><details><summary>Can we ask for a demo?</summary><p>Choose “Demo request” in the inquiry form.</p></details></section>
 <section id="contact"><h2>Contact Us</h2>
-<form name="inquiry" method="POST" data-netlify="true" netlify-honeypot="bot-field"><input type="hidden" name="form-name" value="inquiry"><p hidden><input name="bot-field"></p>
+<form action="https://api.web3forms.com/submit" method="POST">
+<input type="hidden" name="access_key" value="11754870-a037-4f91-89da-c0af8c05d201">
+<input type="hidden" name="subject" value="New inquiry from the Stardify website">
+<input type="checkbox" name="botcheck" style="display:none" tabindex="-1">
 <label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Company / Country<input name="company"></label>
 <label>Inquiry type<select name="type"><option>General inquiry</option><option>Project consultation</option><option>Demo request</option><option>Partnership</option></select></label>
 <label>Message<textarea name="message" rows="5" required></textarea></label><button class="btn">Send message</button></form>
