@@ -18,7 +18,21 @@ footer{text-align:center;padding:30px;background:var(--deep)}
 <section id="about"><h2>About Us</h2><p>We will be your partner who can dream of the future and tomorrow that we see together as a result of trust.</p><p>We have experience in various fields such as real estate, transportation, resource environment, disaster and disaster, semiconductor, and nuclear power based on spatial information, and we are also investing continuously in the field of developing and providing spatial information solutions based on Excel.</p><p>We are trying to become a place where people who dream of the future gather and make it together rather than going fast. This will also be a fast way to increase customer value.</p><p>Thank you for your continued interest and support.</p><p style="text-align:right"><strong>CEO : Jun-hee Park</strong></p></section>
 <section id="services"><h2>Services</h2><div class="g"><div class="c"><b>★</b><h3>AI Solutions</h3><p>Data analysis and prediction built around your business.</p></div><div class="c"><b>★</b><h3>Spatial Information</h3><p>Solutions that turn location data into decisions.</p></div><div class="c"><b>★</b><h3>ICT Service Export</h3><p>Delivery and support for clients worldwide.</p></div></div></section>
 <section id="fields"><h2>Expertise</h2><ul><li>Real Estate</li><li>Transportation</li><li>Resources &amp; Environment</li><li>Disaster</li><li>Semiconductor</li><li>Nuclear Power</li></ul></section>
-<section id="faq"><h2>
+<section id="faq"><h2><section id="board"><h2>Board</h2>
+<div id="auth-area">
+  <input id="email" type="email" placeholder="Email" autocomplete="username">
+  <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+  <button class="btn" id="login-btn" type="button">Sign In</button>
+  <button class="btn" id="logout-btn" type="button" style="display:none">Sign Out</button>
+</div>
+<div id="board-area" style="display:none;margin-top:20px">
+  <form id="post-form">
+    <label>Title<input id="post-title" placeholder="Title" required maxlength="100"></label>
+    <label>Attachment (max 10MB)<input id="post-file" type="file" required></label>
+    <button class="btn" type="submit">Upload Post</button>
+  </form>
+  <ul id="post-list" style="display:grid;gap:10px;margin-top:20px"></ul>
+</div></section>
 FAQ</h2><details><summary>How do we start a project?</summary><p>Send an inquiry with your field and goals. We will reply by email to arrange a meeting.</p></details><details><summary>Do you work with overseas clients?</summary><p>Yes. You can contact us in English from any country.</p></details><details><summary>Can we ask for a demo?</summary><p>Choose “Demo request” in the inquiry form.</p></details></section>
 <section id="contact"><h2>Contact Us</h2>
 <form action="https://api.web3forms.com/submit" method="POST">
