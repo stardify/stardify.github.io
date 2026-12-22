@@ -21,7 +21,61 @@ footer{text-align:center;padding:30px;background:var(--deep)}
 <section id="faq"><h2>FAQ</h2><details><summary>How do we start a project?</summary><p>Send an inquiry with your field and goals. We will reply by email to arrange a meeting.</p></details><details><summary>Do you work with overseas clients?</summary><p>Yes. You can contact us in English from any country.</p></details><details><summary>Can we ask for a demo?</summary><p>Choose “Demo request” in the inquiry form.</p></details></section>
 <section id="contact"><h2>Contact Us</h2>
 <form action="https://api.web3forms.com/submit" method="POST">
-<input type="hidden" name="access_key" value="11754870-a037-4f91-89da-c0af8c05d201">
+<input type="hidden" -- Stardify board: run once in Supabase > SQL Editor > New query
+-- 1) Posts table (stores title, file info and a masked author name)
+create table if not exists public.posts (
+  id          uuid primary key default gen_random_uuid(),
+  user_id     uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  author      text not null default regexp_replace(coalesce(auth.jwt()->>'email',''), '^(.{1,2}).*(@.*)$', '\1***\2'),
+  title       text not null check (char_length(title) between 1 and 100),
+  file_path   text not null,
+  file_name   text not null,
+  file_size   bigint not null check (file_size > 0 and file_size <= 10485760),
+  created_at  timestamptz not null default now()
+);
+
+alter table public.posts enable row level security;
+
+-- Signed-in members can read every post
+create policy "members read posts"
+  on public.posts for select to authenticated
+  using (true);
+
+-- Members can only add posts under their own account
+create policy "members add own posts"
+  on public.posts for insert to authenticated
+  with check (user_id = auth.uid());
+
+-- Members can only delete their own posts
+create policy "members delete own posts"
+  on public.posts for delete to authenticated
+  using (user_id = auth.uid());
+
+-- 2) Private storage bucket (10 MB per file)
+insert into storage.buckets (id, name, public, file_size_limit)
+values ('board-files', 'board-files', false, 10485760)
+on conflict (id) do update set public = false, file_size_limit = 10485760;
+
+-- Signed-in members can download files (through short-lived signed links)
+create policy "members read board files"
+  on storage.objects for select to authenticated
+  using (bucket_id = 'board-files');
+
+-- Members can upload only into their own folder, and only allowed file types
+create policy "members upload own board files"
+  on storage.objects for insert to authenticated
+  with check (
+    bucket_id = 'board-files'
+    and (storage.foldername(name))[1] = auth.uid()::text
+    and lower(storage.extension(name)) in
+      ('pdf','png','jpg','jpeg','gif','webp','doc','docx','xls','xlsx','ppt','pptx','txt','csv','zip','hwp','hwpx')
+  );
+
+-- Members can delete only their own files
+create policy "members delete own board files"
+  on storage.objects for delete to authenticated
+  using (bucket_id = 'board-files' and (storage.foldername(name))[1] = auth.uid()::text);
+name="access_key" value="11754870-a037-4f91-89da-c0af8c05d201">
 <input type="hidden" name="subject" value="New inquiry from the Stardify website">
 <input type="checkbox" name="botcheck" style="display:none" tabindex="-1">
 <label>Name<input name="name" required></label><label>Email<input type="email" name="email" required></label><label>Company / Country<input name="company"></label>
