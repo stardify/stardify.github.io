@@ -133,13 +133,17 @@ postForm.onsubmit = async (e) => {
   const { error: upErr } = await supabaseClient.storage.from('board-files').upload(filePath, file);
   if (upErr) return alert(upErr.message);
 
-  const { error: dbErr } = await supabaseClient.from('posts').insert({
-    title,
-    author: user.email ? user.email.replace(/(.{2}).+(@.+)/, '$1***$2') : 'Member',
-    file_path: filePath,
-    file_name: file.name,
-    file_size: file.size
-  });
+  const authorName =
+  user.user_metadata?.display_name ||
+  (user.email ? user.email.replace(/(.{2}).+(@.+)/, '$1***$2') : 'Member');
+
+const { error: dbErr } = await supabaseClient.from('posts').insert({
+  title,
+  author: authorName,
+  file_path: filePath,
+  file_name: file.name,
+  file_size: file.size
+});
   if (dbErr) {
     await supabaseClient.storage.from('board-files').remove([filePath]);
     return alert(dbErr.message);
