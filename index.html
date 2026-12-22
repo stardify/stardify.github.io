@@ -30,3 +30,9 @@ FAQ</h2><details><summary>How do we start a project?</summary><p>Send an inquiry
 <label>Message<textarea name="message" rows="5" required></textarea></label><button class="btn">Send message</button></form>
 <p>Email: <a href="mailto:star_dp@naver.com">star_dp@naver.com</a></p><p>Location : Seoul, South Korea</p></section>
 <footer>© 2026 Stardify. All rights reserved.</footer></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://nfdrhvbpsjlpxyfqlkly.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_Fb_wle3d-9q3DzsP-amvuA_IMpZMwkL';
+const MAX_FILE_BYTES = 10 * 1024 * 1024;
+const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
