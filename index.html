@@ -50,3 +50,87 @@ const SUPABASE_URL = 'https://nfdrhvbpsjlpxyfqlkly.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_Fb_wle3d-9q3DzsP-amvuA_IMpZMwkL';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const loginBtn = document.getElementById('login-btn');
+const logoutBtn = document.getElementById('logout-btn');
+const boardArea = document.getElementById('board-area');
+const postForm = document.getElementById('post-form');
+const postList = document.getElementById('post-list');
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+}[c]));
+
+async function refreshUI() {
+  const { data: { session } } = await supabaseClient.auth.getSession();
+  const ok = Boolean(session);
+  loginBtn.style.display = ok ? 'none' : 'inline-block';
+  logoutBtn.style.display = ok ? 'inline-block' : 'none';
+  boardArea.style.display = ok ? 'block' : 'none';
+  if (ok) loadPosts();
+  else postList.innerHTML = '';
+}
+
+loginBtn.onclick = async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
+  if (error) alert(error.message);
+  else refreshUI();
+};
+
+logoutBtn.onclick = async () => {
+  await supabaseClient.auth.signOut();
+  refreshUI();
+};
+
+async function loadPosts() {
+  const { data, error } = await supabaseClient
+    .from('posts')
+    .select('id,title,author,file_path,file_name,file_size,created_at')
+    .order('created_at', { ascending: false });
+  if (error) return alert(error.message);
+
+  postList.innerHTML = '';
+  for (const p of data || []) {
+    const { data: signed } = await supabaseClient.storage
+      .from('board-files')
+      .createSignedUrl(p.file_path, 60);
+    const li = document.createElement('li');
+    li.innerHTML = `<strong>${esc(p.title)}</strong> <em>(${esc(p.author || 'Member')})</em> - <a href="${esc(signed?.signedUrl || '#')}" target="_blank" rel="noopener noreferrer">${esc(p.file_name)}</a>`;
+    postList.appendChild(li);
+  }
+}
+
+postForm.onsubmit = async (e) => {
+  e.preventDefault();
+  const { data: { user } } = await supabaseClient.auth.getUser();
+  if (!user) return alert('Please sign in first.');
+
+  const title = document.getElementById('post-title').value.trim();
+  const file = document.getElementById('post-file').files[0];
+  if (!file) return;
+  if (file.size > MAX_FILE_BYTES) return alert('File size must be 10MB or less.');
+
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const filePath = `${user.id}/${Date.now()}_${safeName}`;
+
+  const { error: upErr } = await supabaseClient.storage.from('board-files').upload(filePath, file);
+  if (upErr) return alert(upErr.message);
+
+  const { error: dbErr } = await supabaseClient.from('posts').insert({
+    title,
+    author: user.email ? user.email.replace(/(.{2}).+(@.+)/, '$1***$2') : 'Member',
+    file_path: filePath,
+    file_name: file.name,
+    file_size: file.size
+  });
+  if (dbErr) {
+    await supabaseClient.storage.from('board-files').remove([filePath]);
+    return alert(dbErr.message);
+  }
+  postForm.reset();
+  loadPosts();
+};
+
+supabaseClient.auth.onAuthStateChange(() => refreshUI());
+refreshUI(); </script>  
