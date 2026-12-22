@@ -22,7 +22,7 @@ footer{text-align:center;padding:30px;background:var(--deep)}
 <div id="auth-area">
   <input id="email" type="email" placeholder="Email" autocomplete="username">
   <input id="password" type="password" placeholder="Password" autocomplete="current-password">
-  <button class="btn" id="login-btn" type="button">Sign In</button>
+  <button class="btn" id="login-btn" type="button">Sign In</button><button class="btn" id="signup-btn" type="button">Sign Up</button>
   <button class="btn" id="logout-btn" type="button" style="display:none">Sign Out</button>
 </div>
 <div id="board-area" style="display:none;margin-top:20px">
@@ -51,6 +51,22 @@ const SUPABASE_KEY = 'sb_publishable_Fb_wle3d-9q3DzsP-amvuA_IMpZMwkL';
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const loginBtn = document.getElementById('login-btn');
+const signupBtn = document.getElementById('signup-btn');  
+signupBtn.onclick = async () => {
+  const email = document.getElementById('email').value.trim();
+  const password = document.getElementById('password').value;
+  if (!email || !password) return alert('Enter email and password.');
+
+  const { data, error } = await supabaseClient.auth.signUp({ email, password });
+  if (error) return alert(error.message);
+
+  if (data.session) {
+    alert('Signed up and logged in.');
+    await refreshUI();
+  } else {
+    alert('Check your email to confirm your account, then sign in.');
+  }
+};  
 const logoutBtn = document.getElementById('logout-btn');
 const boardArea = document.getElementById('board-area');
 const postForm = document.getElementById('post-form');
@@ -134,3 +150,6 @@ postForm.onsubmit = async (e) => {
 
 supabaseClient.auth.onAuthStateChange(() => refreshUI());
 refreshUI(); </script>  
+loginBtn.style.display = ok ? 'none' : 'inline-block';
+signupBtn.style.display = ok ? 'none' : 'inline-block';
+logoutBtn.style.display = ok ? 'inline-block' : 'none';
